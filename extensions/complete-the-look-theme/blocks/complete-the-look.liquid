@@ -1,0 +1,130 @@
+{%- liquid
+  assign target_product = block.settings.product | default: product
+  assign root_url = routes.root_url | default: '/'
+  if root_url == '/'
+    assign proxy_url = '/apps/complete-the-look'
+  else
+    assign proxy_url = root_url | append: 'apps/complete-the-look'
+  endif
+  assign cart_js_url = routes.cart_url | default: '/cart' | append: '.js'
+  assign cart_add_url = routes.cart_add_url | default: '/cart/add' | append: '.js'
+-%}
+
+{{ 'complete-the-look.css' | asset_url | stylesheet_tag }}
+
+<section
+  id="ctl-block-{{ block.id }}"
+  class="ctl-section"
+  data-ctl-root
+  data-block-id="{{ block.id }}"
+  data-product-id="{{ target_product.id }}"
+  data-variant-id="{{ target_product.selected_or_first_available_variant.id }}"
+  data-proxy-url="{{ proxy_url }}"
+  data-cart-url="{{ cart_js_url }}"
+  data-cart-add-url="{{ cart_add_url }}"
+  data-show-price="{{ block.settings.show_price }}"
+  data-show-atc="{{ block.settings.show_add_to_cart }}"
+  data-max-products="{{ block.settings.max_products }}"
+  data-empty-message="{{ block.settings.empty_message | escape }}"
+  style="--ctl-desktop-cols: {{ block.settings.desktop_columns }}; --ctl-mobile-cols: {{ block.settings.mobile_columns }};"
+  aria-labelledby="ctl-heading-{{ block.id }}"
+  {{ block.shopify_attributes }}
+>
+  <div class="ctl-header">
+    <h2 id="ctl-heading-{{ block.id }}" class="ctl-heading">
+      {{ block.settings.heading | default: 'Complete the Look' | escape }}
+    </h2>
+    {%- if block.settings.description != blank -%}
+      <p class="ctl-description">{{ block.settings.description | escape }}</p>
+    {%- endif -%}
+  </div>
+
+  <div class="ctl-status" role="status" aria-live="polite" data-ctl-status></div>
+
+  <div class="ctl-grid" data-ctl-grid aria-busy="true">
+    {%- for i in (1..block.settings.max_products) -%}
+      <div class="ctl-card ctl-card--skeleton" aria-hidden="true">
+        <div class="ctl-skeleton-media"></div>
+        <div class="ctl-skeleton-line ctl-skeleton-line--title"></div>
+        <div class="ctl-skeleton-line ctl-skeleton-line--price"></div>
+        <div class="ctl-skeleton-btn"></div>
+      </div>
+    {%- endfor -%}
+  </div>
+</section>
+
+<script src="{{ 'complete-the-look.js' | asset_url }}" defer></script>
+
+{% schema %}
+{
+  "name": "Complete the Look",
+  "target": "section",
+  "templates": ["product"],
+  "settings": [
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product",
+      "autofill": true
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Complete the Look"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_price",
+      "label": "Show product prices",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "Show Add to Cart buttons",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum recommendations",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "desktop_columns",
+      "label": "Desktop columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Mobile columns",
+      "options": [
+        { "value": "1", "label": "1 column" },
+        { "value": "2", "label": "2 columns" }
+      ],
+      "default": "2"
+    },
+    {
+      "type": "text",
+      "id": "empty_message",
+      "label": "Empty state message",
+      "default": "No complementary products are available right now."
+    }
+  ]
+}
+{% endschema %}
+
